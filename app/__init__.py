@@ -1,0 +1,1 @@
+"""MindOCR OCR Backend."""

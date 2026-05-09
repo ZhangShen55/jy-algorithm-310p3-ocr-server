@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+runtime/tmp/*
+runtime/logs/*
+runtime/vis/*
+dist_obf/
+.pyarmor/
+.claude/
+.cursor/

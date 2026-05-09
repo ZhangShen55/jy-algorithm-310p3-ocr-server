@@ -1,0 +1,35 @@
+[server]
+host = "0.0.0.0"
+port = 8866
+log_level = "info"
+default_instance = "npu0"
+
+# 单个 MindOCR 实例内部建议串行，真正并发靠多进程/多容器/多 NPU。
+max_concurrency = 10
+
+[model]
+mindocr_root = "/root/workspaces/zhangs/mindocr"
+dict_path = "/root/workspaces/zhangs/mindocr/mindocr/utils/dict/ch_dict.txt"
+image_tmp_dir = "./runtime/tmp"
+draw_img_save_dir = "./runtime/vis"
+
+det_algorithm = "DB_PPOCRv3"
+rec_algorithm = "SVTR_PPOCRv3_CH"
+rec_image_shape = "3,48,320"
+
+# 若追求速度可用 max/960；若漏小字可回到 min/736
+det_limit_type = "max"
+det_limit_side_len = 960
+
+# 低置信过滤，0 表示不过滤
+min_confidence = 0.0
+
+[[instances]]
+name = "npu0"
+device_id = 0
+port = 8866
+
+[[instances]]
+name = "npu1"
+device_id = 1
+port = 8867

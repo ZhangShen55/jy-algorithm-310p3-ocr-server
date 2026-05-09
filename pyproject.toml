@@ -1,0 +1,17 @@
+[project]
+name = "mindocr-ocr-backend"
+version = "1.0.0"
+description = "FastAPI OCR backend for MindOCR on Ascend NPU"
+requires-python = ">=3.9"
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "pydantic>=2",
+  "tomli; python_version < '3.11'",
+  "opencv-python-headless",
+  "numpy==1.26.4",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
