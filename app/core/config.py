@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Tuple
 
 try:
     import tomllib
@@ -16,6 +16,28 @@ class InstanceSettings:
     name: str
     device_id: int
     port: int
+
+
+@dataclass(frozen=True)
+class WorkerSettings:
+    name: str
+    device_id: int
+    port: int
+    host: str = "127.0.0.1"
+
+    @property
+    def url(self) -> str:
+        return f"http://{self.host}:{self.port}"
+
+
+@dataclass(frozen=True)
+class GroupSettings:
+    name: str
+    host: str
+    port: int
+    log_level: str
+    max_concurrency: int
+    workers: Tuple[WorkerSettings, ...]
 
 
 @dataclass(frozen=True)
@@ -44,15 +66,26 @@ def _read_toml(path: Path) -> dict[str, Any]:
         return tomllib.load(f)
 
 
+def _config_path(config_path: str | None = None) -> Path:
+    return Path(config_path or os.getenv("OCR_CONFIG", "config.toml")).resolve()
+
+
+def _collect_instances(data: dict[str, Any]) -> list[dict[str, Any]]:
+    instances = list(data.get("instances", []))
+    for group in data.get("groups", []):
+        instances.extend(group.get("workers", []))
+    return instances
+
+
 def load_settings(config_path: str | None = None) -> Settings:
-    path = Path(config_path or os.getenv("OCR_CONFIG", "config.toml")).resolve()
+    path = _config_path(config_path)
     if not path.exists():
         raise FileNotFoundError(f"config file not found: {path}")
 
     data = _read_toml(path)
     server = data.get("server", {})
     model = data.get("model", {})
-    instances = data.get("instances", [])
+    instances = _collect_instances(data)
 
     if not instances:
         raise ValueError("config.toml must define at least one [[instances]]")
@@ -88,6 +121,44 @@ def load_settings(config_path: str | None = None) -> Settings:
 
     _validate_paths(settings)
     return settings
+
+
+def load_group_settings(config_path: str | None = None) -> GroupSettings:
+    path = _config_path(config_path)
+    if not path.exists():
+        raise FileNotFoundError(f"config file not found: {path}")
+
+    data = _read_toml(path)
+    server = data.get("server", {})
+    groups = data.get("groups", [])
+    if not groups:
+        raise ValueError("config.toml must define at least one [[groups]]")
+
+    group_name = os.getenv("OCR_GROUP") or server.get("default_group") or groups[0]["name"]
+    selected = next((g for g in groups if g.get("name") == group_name), None)
+    if selected is None:
+        raise ValueError(f"group {group_name!r} not found in config.toml")
+
+    workers = tuple(
+        WorkerSettings(
+            name=str(worker["name"]),
+            device_id=int(worker["device_id"]),
+            port=int(worker["port"]),
+            host=str(worker.get("host", "127.0.0.1")),
+        )
+        for worker in selected.get("workers", [])
+    )
+    if not workers:
+        raise ValueError(f"group {group_name!r} must define at least one worker")
+
+    return GroupSettings(
+        name=str(selected["name"]),
+        host=str(os.getenv("OCR_HOST", selected.get("host", server.get("host", "0.0.0.0")))),
+        port=int(os.getenv("OCR_PORT", selected.get("port", server.get("port", 8866)))),
+        log_level=str(os.getenv("OCR_LOG_LEVEL", server.get("log_level", "info"))),
+        max_concurrency=int(os.getenv("OCR_MAX_CONCURRENCY", selected.get("max_concurrency", server.get("max_concurrency", 1)))),
+        workers=workers,
+    )
 
 
 def _validate_paths(settings: Settings) -> None:

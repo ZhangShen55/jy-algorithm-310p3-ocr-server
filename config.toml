@@ -3,6 +3,7 @@ host = "0.0.0.0"
 port = 8866
 log_level = "info"
 default_instance = "npu0"
+default_group = "npu0"
 
 # 单个 MindOCR 实例内部建议串行，真正并发靠多进程/多容器/多 NPU。
 max_concurrency = 10
@@ -33,3 +34,35 @@ port = 8866
 name = "npu1"
 device_id = 1
 port = 8867
+
+[[groups]]
+name = "npu0"
+host = "0.0.0.0"
+port = 8866
+max_concurrency = 10
+
+[[groups.workers]]
+name = "npu0_w0"
+device_id = 0
+port = 8868
+
+[[groups.workers]]
+name = "npu0_w1"
+device_id = 0
+port = 8869
+
+[[groups]]
+name = "npu1"
+host = "0.0.0.0"
+port = 8867
+max_concurrency = 10
+
+[[groups.workers]]
+name = "npu1_w0"
+device_id = 1
+port = 8870
+
+[[groups.workers]]
+name = "npu1_w1"
+device_id = 1
+port = 8871

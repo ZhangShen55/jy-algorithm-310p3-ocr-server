@@ -5,3 +5,4 @@ tomli; python_version < "3.11"
 opencv-python-headless
 numpy==1.26.4
 requests
+httpx

@@ -16,6 +16,7 @@ scripts/               # 启动、压测、混淆脚本
 runtime/               # 临时文件、日志、可视化输出
 config.toml            # 实例、端口、NPU、模型参数
 run.py                 # 服务入口
+run_gateway.py         # 多 worker 统一入口
 ```
 
 ## 启动
@@ -68,6 +69,25 @@ python scripts/benchmark.py http://127.0.0.1:8866/ocr/prediction /root/workspace
 
 ## 多实例
 
+同一张 NPU 上拉起多个 worker，并通过单一入口端口做轮询负载均衡：
+
+```bash
+OCR_CONFIG=config.toml OCR_GROUP=npu0 bash scripts/run_group.sh
+```
+
+默认 `npu0` 组会启动：
+
+- gateway：`8866`
+- worker：`8868`、`8869`，都绑定 `device_id=0`
+
+客户端只需要访问 gateway：
+
+```bash
+python scripts/client_test.py http://127.0.0.1:8866/ocr/prediction tests/截屏.png
+```
+
+跨 NPU 直接拉起多个独立端口仍然可用：
+
 ```bash
 OCR_CONFIG=config.toml bash scripts/run_multi.sh npu0 npu1
 ```
@@ -99,6 +119,7 @@ docker compose up -d --build
 ## 重要说明
 
 - 模型在 FastAPI lifespan 中初始化一次。
-- 单实例内部默认 `max_concurrency=1`，避免 MindSpore 图对象并发不安全。
-- 高并发推荐多进程/多容器，每个绑定不同 NPU 或不同端口。
+- 单 worker 内部仍通过锁串行执行 MindOCR，避免 MindSpore 图对象并发不安全。
+- 同卡高并发推荐 `scripts/run_group.sh`：多个 worker 进程绑定同一个 NPU，gateway 统一轮询转发。
+- 跨卡扩展可继续使用多进程/多容器，每个绑定不同 NPU 或不同端口。
 - `scripts/run_one.sh` 会先 source CANN，再把 MindOCR 的 utils 路径放到 `PYTHONPATH` 前面，避免 Ascend `te/utils` 抢包。

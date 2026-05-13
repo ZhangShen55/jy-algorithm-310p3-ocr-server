@@ -10,8 +10,12 @@ dependencies = [
   "tomli; python_version < '3.11'",
   "opencv-python-headless",
   "numpy==1.26.4",
+  "httpx",
 ]
 
 [tool.ruff]
 line-length = 120
 target-version = "py39"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
