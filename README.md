@@ -8,6 +8,8 @@
 app/
   api/v1/              # HTTP 路由
   core/                # 配置、日志、全局状态
+  mindocr/             # MindOCR 源码树（与 config.toml 中 mindocr_root 对应）
+  models/              # 本地 det/rec/cls 权重（可选）
   schemas/             # Pydantic 请求/响应模型
   services/            # MindOCR 推理引擎封装
   utils/               # base64、图片处理工具

@@ -75,6 +75,13 @@ def _config_path(config_path: str | None = None) -> Path:
     return Path(config_path or os.getenv("OCR_CONFIG", "config.toml")).resolve()
 
 
+def _resolve_config_path(config_parent: Path, value: str) -> str:
+    path = Path(value)
+    if not path.is_absolute():
+        path = (config_parent / path).resolve()
+    return str(path)
+
+
 def _resolve_optional_dir(config_parent: Path, value: Any) -> str | None:
     if value is None:
         return None
@@ -125,8 +132,8 @@ def load_settings(config_path: str | None = None) -> Settings:
         log_level=str(os.getenv("OCR_LOG_LEVEL", server.get("log_level", "info"))),
         max_concurrency=int(os.getenv("OCR_MAX_CONCURRENCY", server.get("max_concurrency", 1))),
         instance=inst,
-        mindocr_root=str(model["mindocr_root"]),
-        dict_path=str(model["dict_path"]),
+        mindocr_root=_resolve_config_path(config_parent, str(model["mindocr_root"])),
+        dict_path=_resolve_config_path(config_parent, str(model["dict_path"])),
         image_tmp_dir=str(model.get("image_tmp_dir", "./runtime/tmp")),
         draw_img_save_dir=str(model.get("draw_img_save_dir", "./runtime/vis")),
         det_algorithm=str(model.get("det_algorithm", "DB_PPOCRv3")),

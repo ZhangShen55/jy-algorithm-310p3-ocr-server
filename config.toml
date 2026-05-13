@@ -9,8 +9,9 @@ default_group = "npu0"
 max_concurrency = 10
 
 [model]
-mindocr_root = "/root/workspaces/zhangs/mindocr"
-dict_path = "/root/workspaces/zhangs/mindocr/mindocr/utils/dict/ch_dict.txt"
+# 相对路径相对于本 config.toml 所在目录
+mindocr_root = "./app/mindocr"
+dict_path = "./app/mindocr/mindocr/utils/dict/ch_dict.txt"
 image_tmp_dir = "./runtime/tmp"
 draw_img_save_dir = "./runtime/vis"
 

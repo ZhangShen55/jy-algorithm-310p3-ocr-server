@@ -10,7 +10,8 @@ if [ -z "${GROUP}" ]; then
 fi
 export OCR_GROUP="${GROUP}"
 
-MINDOCR_ROOT="${MINDOCR_ROOT:-/root/workspaces/zhangs/mindocr}"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+MINDOCR_ROOT="${MINDOCR_ROOT:-$REPO_ROOT/app/mindocr}"
 export PYTHONPATH="${MINDOCR_ROOT}/tools/infer/text/utils:${MINDOCR_ROOT}/tools/infer/text:${MINDOCR_ROOT}:${PYTHONPATH:-}"
 
 mkdir -p runtime/logs

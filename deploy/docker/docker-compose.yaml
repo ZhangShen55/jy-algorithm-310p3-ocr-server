@@ -13,9 +13,9 @@ services:
     environment:
       OCR_CONFIG: /app/config.toml
       OCR_INSTANCE: npu0
-      MINDOCR_ROOT: /root/workspaces/zhangs/mindocr
+      MINDOCR_ROOT: /app/app/mindocr
     volumes:
-      - /root/workspaces/zhangs/mindocr:/root/workspaces/zhangs/mindocr:ro
+      - ../../app/mindocr:/app/app/mindocr:ro
       - /usr/local/Ascend:/usr/local/Ascend:ro
       - /var/log/npu:/var/log/npu
     devices:
