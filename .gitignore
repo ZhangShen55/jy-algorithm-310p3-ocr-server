@@ -4,6 +4,9 @@ __pycache__/
 runtime/tmp/*
 runtime/logs/*
 runtime/vis/*
+runtime/ascend_work/
+runtime/ms_compiler_cache/
+kernel_meta/
 dist_obf/
 .pyarmor/
 .claude/
