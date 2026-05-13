@@ -57,6 +57,34 @@ name = "npu0_w1"
 device_id = 0
 port = 8869
 
+[[groups.workers]]
+name = "npu0_w1"
+device_id = 0
+port = 8870
+
+[[groups.workers]]
+name = "npu0_w2"
+device_id = 0
+port = 8871
+
+[[groups.workers]]
+name = "npu0_w3"
+device_id = 0
+port = 8872
+
+[[groups.workers]]
+name = "npu0_w4"
+device_id = 0
+port = 8873
+
+
+[[groups.workers]]
+name = "npu0_w5"
+device_id = 0
+port = 8874
+
+#####分割线####
+
 [[groups]]
 name = "npu1"
 host = "0.0.0.0"
