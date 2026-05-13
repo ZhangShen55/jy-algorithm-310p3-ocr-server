@@ -25,6 +25,11 @@ det_limit_side_len = 960
 # 低置信过滤，0 表示不过滤
 min_confidence = 0.0
 
+# 本地模型目录（MindOCR 目录内需有且建议仅有一个 *.ckpt；相对路径相对于本 config.toml 所在目录）
+det_model_dir = "./app/models/det"
+rec_model_dir = "./app/models/rec"
+cls_model_dir = "./app/models/cls"
+
 [[instances]]
 name = "npu0"
 device_id = 0

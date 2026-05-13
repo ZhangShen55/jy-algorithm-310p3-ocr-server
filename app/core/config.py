@@ -60,6 +60,11 @@ class Settings:
     det_limit_side_len: int
     min_confidence: float
 
+    # MindOCR 本地权重目录；未设置则走 MindOCR 默认预训练下载逻辑。
+    det_model_dir: str | None
+    rec_model_dir: str | None
+    cls_model_dir: str | None
+
 
 def _read_toml(path: Path) -> dict[str, Any]:
     with path.open("rb") as f:
@@ -68,6 +73,18 @@ def _read_toml(path: Path) -> dict[str, Any]:
 
 def _config_path(config_path: str | None = None) -> Path:
     return Path(config_path or os.getenv("OCR_CONFIG", "config.toml")).resolve()
+
+
+def _resolve_optional_dir(config_parent: Path, value: Any) -> str | None:
+    if value is None:
+        return None
+    raw = str(value).strip()
+    if not raw:
+        return None
+    path = Path(raw)
+    if not path.is_absolute():
+        path = (config_parent / path).resolve()
+    return str(path)
 
 
 def _collect_instances(data: dict[str, Any]) -> list[dict[str, Any]]:
@@ -101,6 +118,7 @@ def load_settings(config_path: str | None = None) -> Settings:
         port=int(os.getenv("OCR_PORT", selected.get("port", server.get("port", 8866)))),
     )
 
+    config_parent = path.parent
     settings = Settings(
         host=str(os.getenv("OCR_HOST", server.get("host", "0.0.0.0"))),
         port=int(os.getenv("OCR_PORT", inst.port)),
@@ -117,6 +135,9 @@ def load_settings(config_path: str | None = None) -> Settings:
         det_limit_type=str(model.get("det_limit_type", "max")),
         det_limit_side_len=int(model.get("det_limit_side_len", 960)),
         min_confidence=float(model.get("min_confidence", 0.0)),
+        det_model_dir=_resolve_optional_dir(config_parent, model.get("det_model_dir")),
+        rec_model_dir=_resolve_optional_dir(config_parent, model.get("rec_model_dir")),
+        cls_model_dir=_resolve_optional_dir(config_parent, model.get("cls_model_dir")),
     )
 
     _validate_paths(settings)
@@ -166,5 +187,17 @@ def _validate_paths(settings: Settings) -> None:
         raise FileNotFoundError(f"mindocr_root not found: {settings.mindocr_root}")
     if not Path(settings.dict_path).exists():
         raise FileNotFoundError(f"dict_path not found: {settings.dict_path}")
+    for label, p in (
+        ("det_model_dir", settings.det_model_dir),
+        ("rec_model_dir", settings.rec_model_dir),
+        ("cls_model_dir", settings.cls_model_dir),
+    ):
+        if p is None:
+            continue
+        path = Path(p)
+        if not path.exists():
+            raise FileNotFoundError(f"{label} not found: {p}")
+        if not path.is_dir():
+            raise ValueError(f"{label} must be a directory: {p}")
     Path(settings.image_tmp_dir).mkdir(parents=True, exist_ok=True)
     Path(settings.draw_img_save_dir).mkdir(parents=True, exist_ok=True)
