@@ -8,3 +8,4 @@ dist_obf/
 .pyarmor/
 .claude/
 .cursor/
+*.ckpt
